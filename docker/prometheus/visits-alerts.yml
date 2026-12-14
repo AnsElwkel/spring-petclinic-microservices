@@ -1,0 +1,19 @@
+groups:
+  - name: visits-service
+    rules:
+      - alert: VisitsServiceHighErrorRate
+        expr: |
+          (
+            (sum(rate(http_server_requests_seconds_count{job="visits-service",uri!~"/actuator(/.*)?",status=~"5.."}[5m])) or vector(0))
+            /
+            sum(rate(http_server_requests_seconds_count{job="visits-service",uri!~"/actuator(/.*)?"}[5m]))
+          ) > 0.05
+          and
+          sum(increase(http_server_requests_seconds_count{job="visits-service",uri!~"/actuator(/.*)?"}[5m])) >= 20
+        for: 5m
+        annotations:
+          summary: Visits service HTTP 5xx rate has stayed above 5% for five minutes
+          description: >-
+            The HTTP 5xx rate exceeded 5% and the rolling five-minute window
+            contained at least 20 requests at every evaluation for five minutes.
+            The rate and request count exclude Actuator endpoints.
