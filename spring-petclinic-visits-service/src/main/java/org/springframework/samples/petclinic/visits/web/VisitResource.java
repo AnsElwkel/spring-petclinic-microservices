@@ -16,6 +16,9 @@
 package org.springframework.samples.petclinic.visits.web;
 
 import java.util.List;
+
+import io.micrometer.core.instrument.Counter;
+import io.micrometer.core.instrument.MeterRegistry;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Min;
 
@@ -48,9 +51,13 @@ class VisitResource {
     private static final Logger log = LoggerFactory.getLogger(VisitResource.class);
 
     private final VisitRepository visitRepository;
+    private final Counter visitsCreatedCounter;
 
-    VisitResource(VisitRepository visitRepository) {
+    VisitResource(VisitRepository visitRepository, MeterRegistry meterRegistry) {
         this.visitRepository = visitRepository;
+        this.visitsCreatedCounter = Counter.builder("petclinic.visits.created")
+            .description("New visits successfully saved through the create endpoint")
+            .register(meterRegistry);
     }
 
     @PostMapping("owners/*/pets/{petId}/visits")
@@ -61,7 +68,12 @@ class VisitResource {
 
         visit.setPetId(petId);
         log.info("Saving visit {}", visit);
-        return visitRepository.save(visit);
+        boolean newVisit = visit.getId() == null;
+        Visit savedVisit = visitRepository.save(visit);
+        if (newVisit) {
+            visitsCreatedCounter.increment();
+        }
+        return savedVisit;
     }
 
     @GetMapping("owners/*/pets/{petId}/visits")
