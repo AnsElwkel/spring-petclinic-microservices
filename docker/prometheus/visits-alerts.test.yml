@@ -1,0 +1,22 @@
+rule_files:
+  - visits-alerts.yml
+evaluation_interval: 1m
+
+tests:
+  - interval: 1m
+    input_series:
+      - series: 'http_server_requests_seconds_count{job="visits-service",uri="/pets/visits",status="200"}'
+        values: '0 50 100 150 200 250 300 350 400 450 500'
+      - series: 'http_server_requests_seconds_count{job="visits-service",uri="/pets/visits",status="500"}'
+        values: '0 5 10 15 20 25 30 35 40 45 50'
+    promql_expr_test:
+      - expr: 'sum(ALERTS{alertname="VisitsServiceHighErrorRate",alertstate="pending"})'
+        eval_time: 5m
+        exp_samples:
+          - labels: '{}'
+            value: 1
+      - expr: 'sum(ALERTS{alertname="VisitsServiceHighErrorRate",alertstate="firing"})'
+        eval_time: 6m
+        exp_samples:
+          - labels: '{}'
+            value: 1

@@ -5,6 +5,11 @@ spring:
     admin:
       client:
         enabled: false
+management:
+  metrics:
+    distribution:
+      percentiles-histogram:
+        "http.server.requests": true
 ---
 spring:
   config:
