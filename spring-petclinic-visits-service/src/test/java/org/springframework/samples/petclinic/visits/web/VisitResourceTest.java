@@ -35,7 +35,7 @@ class VisitResourceTest {
 
     private static final String CREATE_VISIT_PATH = "/owners/1/pets/7/visits";
     private static final int VISIT_ID = 42;
-    public static final int MAX_DESCRIPTION_LENGTH = 8192;
+    private static final int MAX_DESCRIPTION_LENGTH = 8192;
 
     @Autowired
     MockMvc mvc;
